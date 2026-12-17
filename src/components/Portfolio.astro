@@ -1,0 +1,445 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { works, categories } from '../data/portfolio';
+
+const items = await Promise.all(
+  works.map(async (w) => {
+    const full = await getImage({ src: w.image, width: Math.min(w.image.width, 1600), format: 'webp' });
+    return { ...w, full: full.src, ratio: w.image.width / w.image.height };
+  }),
+);
+---
+
+<section id="portfolio" class="e-block light" data-name="Portfolio">
+  <div class="container text-center intro">
+    <h2 class="slab heading">Portfolio</h2>
+    <h5 class="slab uppercase accent tagline">Fieles al sonido</h5>
+    <p class="lead">
+      La confección de los productos se realiza artesanalmente cuidando cada detalle desde la compra
+      de componentes, la impresión y construcción de los circuitos hasta el diseño de las cajas de
+      los pedales y el tapizado del armazón de los amplificadores, logrando así productos únicos y
+      adaptables a la necesidad y gusto del cliente.
+    </p>
+  </div>
+
+  <div class="container filters" role="group" aria-label="Filtrar trabajos">
+    {categories.map((c, i) => (
+      <button type="button" data-filter={c.id} aria-pressed={i === 0 ? 'true' : 'false'}>{c.label}</button>
+    ))}
+  </div>
+
+  <div class="container">
+    <div class="grid" id="portfolio-grid" role="list">
+      {items.map((item, i) => (
+        <div class="item" role="listitem" data-category={item.category} data-ratio={item.ratio.toFixed(4)}>
+          <figure>
+            <a href={item.full} class="open" data-index={i} aria-label={`Ver imagen: ${item.title}`}>
+              <Image
+                src={item.image}
+                alt={item.alt}
+                widths={[300, 450, 600].filter((w) => w <= item.image.width)}
+                sizes="(min-width: 1200px) 285px, (min-width: 992px) 31vw, (min-width: 768px) 47vw, 100vw"
+              />
+              <figcaption>
+                <h3>{item.title}</h3>
+                <p>#{item.category}</p>
+              </figcaption>
+            </a>
+          </figure>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<dialog class="lightbox" id="lightbox" aria-label="Galería">
+  <figure>
+    <img alt="" />
+    <figcaption></figcaption>
+  </figure>
+  <button class="lb-close" type="button" aria-label="Cerrar">×</button>
+  <button class="lb-prev" type="button" aria-label="Anterior"></button>
+  <button class="lb-next" type="button" aria-label="Siguiente"></button>
+  <span class="lb-count" aria-live="polite"></span>
+</dialog>
+
+<script>
+  const grid = document.getElementById('portfolio-grid')!;
+  const items = [...grid.querySelectorAll<HTMLElement>('.item')];
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('.filters button')];
+  let active = 'all';
+
+  /* Masonry: reparte los ítems visibles en la columna más corta, en orden,
+     igual que hacía Isotope. Sin JS queda el fallback de CSS columns. */
+  const layout = () => {
+    const cols = Number(getComputedStyle(grid).getPropertyValue('--cols')) || 1;
+    grid.classList.add('js-masonry');
+    items.forEach((item) => grid.append(item));
+    grid.querySelectorAll('.col').forEach((c) => c.remove());
+    const columns = Array.from({ length: cols }, () => {
+      const col = document.createElement('div');
+      col.className = 'col';
+      grid.append(col);
+      return { el: col, h: 0 };
+    });
+    for (const item of items) {
+      const show = active === 'all' || item.dataset.category === active;
+      item.hidden = !show;
+      if (!show) { grid.append(item); continue; }
+      const target = columns.reduce((a, b) => (b.h < a.h - 0.001 ? b : a));
+      target.el.append(item);
+      target.h += 1 / Number(item.dataset.ratio);
+    }
+  };
+
+  let lastCols = 0;
+  const relayoutIfNeeded = () => {
+    const cols = Number(getComputedStyle(grid).getPropertyValue('--cols')) || 1;
+    if (cols !== lastCols) { lastCols = cols; layout(); }
+  };
+  relayoutIfNeeded();
+  window.addEventListener('resize', relayoutIfNeeded);
+
+  buttons.forEach((b) =>
+    b.addEventListener('click', () => {
+      active = b.dataset.filter!;
+      buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      layout();
+    }),
+  );
+
+  /* Lightbox */
+  const lb = document.getElementById('lightbox') as HTMLDialogElement;
+  const lbImg = lb.querySelector('img')!;
+  const lbCap = lb.querySelector('figcaption')!;
+  const lbCount = lb.querySelector('.lb-count')!;
+  const links = [...grid.querySelectorAll<HTMLAnchorElement>('a.open')];
+  let visible: HTMLAnchorElement[] = [];
+  let pos = 0;
+
+  const show = (n: number) => {
+    pos = (n + visible.length) % visible.length;
+    const a = visible[pos];
+    const img = a.querySelector('img')!;
+    lbImg.src = a.href;
+    lbImg.alt = img.alt;
+    lbCap.textContent = a.querySelector('h3')!.textContent;
+    lbCount.textContent = `${pos + 1} de ${visible.length}`;
+  };
+
+  links.forEach((a) =>
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      visible = links.filter((l) => !l.closest<HTMLElement>('.item')!.hidden);
+      show(visible.indexOf(a));
+      lb.showModal();
+    }),
+  );
+  lb.querySelector('.lb-close')!.addEventListener('click', () => lb.close());
+  lb.querySelector('.lb-prev')!.addEventListener('click', () => show(pos - 1));
+  lb.querySelector('.lb-next')!.addEventListener('click', () => show(pos + 1));
+  lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
+  lb.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') show(pos - 1);
+    if (e.key === 'ArrowRight') show(pos + 1);
+  });
+  let x0: number | null = null;
+  lb.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener('touchend', (e) => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 50) show(pos + (dx < 0 ? 1 : -1));
+    x0 = null;
+  });
+</script>
+
+<style>
+  .intro {
+    max-width: 1170px;
+  }
+
+  
+  .heading {
+    margin-top: 20px;
+    color: var(--c-darkblue);
+  }
+
+  .tagline {
+    margin-top: 30px;
+    font-size: 12px;
+  }
+
+  .lead {
+    margin-top: 42px;
+    font-size: 13px;
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2px;
+    margin-top: 125px;
+  }
+
+  .filters button {
+    position: relative;
+    padding: 10px 24px;
+    border: 0;
+    background: transparent;
+    color: var(--c-text);
+    font: inherit;
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.35s ease-in-out;
+  }
+
+  .filters button::after {
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    margin-left: -8px;
+    border: solid transparent;
+    border-width: 8px 8px 0;
+    border-top-color: var(--c-accent);
+    opacity: 0;
+    content: '';
+    transition: opacity 0.35s ease-in-out;
+  }
+
+  .filters button:hover,
+  .filters button:focus-visible,
+  .filters button[aria-pressed='true']:hover {
+    background: var(--c-accent);
+    color: var(--c-white);
+  }
+
+  .filters button:hover::after,
+  .filters button:focus-visible::after {
+    opacity: 1;
+  }
+
+  /* Grilla */
+  .grid {
+    --cols: 1;
+    --gap: 10px;
+    margin-top: 44px;
+    margin-bottom: 100px;
+    columns: var(--cols);
+    column-gap: var(--gap);
+  }
+
+  @media (min-width: 768px) { .grid { --cols: 2; } }
+  @media (min-width: 992px) { .grid { --cols: 3; } }
+  @media (min-width: 1200px) { .grid { --cols: 4; } }
+
+  .grid.js-masonry {
+    display: flex;
+    gap: var(--gap);
+    align-items: flex-start;
+    columns: auto;
+  }
+
+  .grid :global(.col) {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: var(--gap);
+    min-width: 0;
+  }
+
+  .item {
+    break-inside: avoid;
+    margin-bottom: var(--gap);
+  }
+
+  .js-masonry .item {
+    margin-bottom: 0;
+  }
+
+  .item[hidden] {
+    display: none;
+  }
+
+  /* Efecto hover "goliath" del original */
+  figure {
+    position: relative;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  figure a {
+    display: block;
+  }
+
+  figure :global(img) {
+    width: 100%;
+    height: auto;
+    transform: scale(1.12);
+    transition: opacity 0.5s, transform 5.5s;
+    backface-visibility: hidden;
+  }
+
+  figcaption {
+    position: absolute;
+    right: 40px;
+    bottom: 30px;
+    left: 40px;
+    text-align: left;
+  }
+
+  figcaption h3 {
+    position: relative;
+    font-family: var(--font-slab);
+    font-weight: 300;
+    font-size: 16px;
+    line-height: 1.5;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--c-ink);
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+
+  figcaption h3::before {
+    position: absolute;
+    bottom: -5px;
+    width: 0;
+    border-bottom: 1px dotted var(--c-gray-6);
+    content: '';
+    transition: width 0.6s 0.3s;
+  }
+
+  figcaption p {
+    margin: 7px 0 0;
+    font-size: 13px;
+    color: var(--c-ink);
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+
+  figure:is(:hover, :focus-within) :global(img) {
+    opacity: 0.1;
+    transform: scale(1);
+  }
+
+  figure:is(:hover, :focus-within) :is(h3, p) {
+    opacity: 1;
+  }
+
+  figure:is(:hover, :focus-within) h3::before {
+    width: 100%;
+  }
+
+  /* Lightbox */
+  .lightbox {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 40px 60px;
+    border: 0;
+    background: transparent;
+    color: var(--c-light);
+  }
+
+  .lightbox::backdrop {
+    background: rgb(11 11 11 / 0.85);
+  }
+
+  .lightbox[open] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .lightbox figure {
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .lightbox img {
+    max-width: 100%;
+    max-height: calc(100dvh - 120px);
+    margin-inline: auto;
+    box-shadow: 0 0 8px rgb(0 0 0 / 0.6);
+    transform: none;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .lightbox figcaption {
+    position: static;
+    margin-top: 10px;
+    color: var(--c-light);
+    font-size: 13px;
+  }
+
+  .lb-count {
+    position: absolute;
+    right: 60px;
+    bottom: 40px;
+    font-size: 12px;
+    color: var(--c-gray-2);
+  }
+
+  .lb-close,
+  .lb-prev,
+  .lb-next {
+    position: absolute;
+    border: 0;
+    background: none;
+    color: var(--c-white);
+    cursor: pointer;
+    opacity: 0.65;
+  }
+
+  .lb-close:hover,
+  .lb-prev:hover,
+  .lb-next:hover {
+    opacity: 1;
+  }
+
+  .lb-close {
+    top: 10px;
+    right: 14px;
+    width: 44px;
+    height: 44px;
+    font-size: 36px;
+    line-height: 1;
+  }
+
+  .lb-prev,
+  .lb-next {
+    top: 50%;
+    width: 60px;
+    height: 90px;
+    margin-top: -45px;
+  }
+
+  .lb-prev { left: 0; }
+  .lb-next { right: 0; }
+
+  .lb-prev::before,
+  .lb-next::before {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 22px;
+    height: 22px;
+    border: solid currentColor;
+    border-width: 0 0 3px 3px;
+    content: '';
+  }
+
+  .lb-prev::before { transform: translate(-30%, -50%) rotate(45deg); }
+  .lb-next::before { transform: translate(-70%, -50%) rotate(-135deg); }
+
+  @media (max-width: 600px) {
+    .lightbox { padding: 50px 10px; }
+    .lb-prev, .lb-next { width: 44px; }
+  }
+</style>

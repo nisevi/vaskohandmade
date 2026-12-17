@@ -1,0 +1,176 @@
+/* Tokens tomados del SCSS original (colors.scss / typography.scss). */
+:root {
+  --c-accent: #e84855;      /* $hovercolor */
+  --c-darkblue: #252b33;    /* $darkblue */
+  --c-header: #4a4a4a;      /* $color08 */
+  --c-white: #fff;
+  --c-light: #f2f2f2;       /* $color01 */
+  --c-gray-2: #dadada;      /* $color02 */
+  --c-gray-4: #a7a7a7;      /* $color04 */
+  --c-gray-6: #737373;      /* $color06 */
+  --c-text: #303030;        /* $color10 */
+  --c-ink: #101010;         /* $color13 */
+
+  --font-slab: 'Roboto Slab Variable', 'Roboto Slab', Georgia, serif;
+  --font-body: 'Roboto Variable', 'Roboto', system-ui, sans-serif;
+
+  --container: 1170px;
+  --gutter: 15px;
+  --header-h: 80px;
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--header-h);
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--c-ink);
+  background: var(--c-white);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+img,
+svg,
+iframe {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.35s ease, background-color 0.35s ease;
+}
+
+:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 3px;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 0;
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+h2 {
+  font-size: clamp(32px, 6vw, 48px);
+}
+
+h4,
+h5 {
+  letter-spacing: 1px;
+}
+
+h4 {
+  font-size: 18px;
+}
+
+h5 {
+  font-size: 14px;
+}
+
+p {
+  margin: 0 0 10px;
+  letter-spacing: 1px;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.slab {
+  font-family: var(--font-slab);
+  font-weight: 700;
+}
+
+.accent {
+  color: var(--c-accent);
+}
+
+.uppercase {
+  text-transform: uppercase;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Bloques de sección (blocks.scss) */
+.e-block {
+  padding-block: 130px;
+}
+
+.e-block-ins {
+  padding-block: 100px;
+}
+
+.dark {
+  background-color: var(--c-darkblue);
+  color: var(--c-white);
+}
+
+.dark :is(p, h2, h3, h4, h5) {
+  color: var(--c-gray-2);
+}
+
+.light {
+  color: var(--c-text);
+}
+
+/* Parallax: fondo fijo en pantallas con puntero fino; en touch queda estático. */
+.parallax {
+  background-size: cover;
+  background-position: 50% 50%;
+  background-repeat: no-repeat;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .parallax {
+    background-attachment: fixed;
+  }
+}

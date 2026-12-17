@@ -1,0 +1,181 @@
+---
+const email = 'nacho_v8@hotmail.com';
+const year = new Date().getFullYear();
+---
+
+<footer>
+  <div class="footer-main">
+    <div class="container cols">
+      <div>
+        <h4>Juan Ignacio Inzaugarat</h4>
+        <p>Fabricación de amplificadores y pedales boutique.</p>
+      </div>
+      <div class="center">
+        <h4>Contact</h4>
+        <a class="mail" href={`mailto:${email}`}>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+            <path d="M2 5.5A1.5 1.5 0 0 1 3.5 4h17A1.5 1.5 0 0 1 22 5.5v.3l-10 6.3L2 5.8v-.3Zm0 2.7v10.3A1.5 1.5 0 0 0 3.5 20h17a1.5 1.5 0 0 0 1.5-1.5V8.2l-9.5 6a1 1 0 0 1-1 0l-9.5-6Z" />
+          </svg>
+          {email}
+        </a>
+      </div>
+      <div class="center">
+        <h4>Follow me</h4>
+        <ul class="follow">
+          <li>
+            <a href="https://www.youtube.com/channel/UCBYa0-4bTeXqrDwh1k218NQ" target="_blank" rel="noopener" aria-label="YouTube">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                <path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8ZM9.7 15V9l5.8 3-5.8 3Z" />
+              </svg>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.instagram.com/vaskoamps_effects" target="_blank" rel="noopener" aria-label="Instagram">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="5" />
+                <circle cx="12" cy="12" r="4" />
+                <circle cx="17.5" cy="6.5" r="0.6" fill="currentColor" />
+              </svg>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="copyright">
+    © {year} <a href="/">Vasko</a>. All rights reserved
+  </div>
+</footer>
+
+<a href="#inicio" class="back-top" aria-label="Volver arriba">
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+    <path d="M12 20V4M5 11l7-7 7 7" />
+  </svg>
+</a>
+
+<script>
+  const btn = document.querySelector<HTMLElement>('.back-top')!;
+  const onScroll = () => btn.classList.toggle('visible', window.scrollY > 100);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+</script>
+
+<style>
+  footer {
+    background: var(--c-darkblue);
+    color: var(--c-gray-4);
+    font-size: 13px;
+  }
+
+  .footer-main {
+    padding-block: 48px;
+  }
+
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+  }
+
+  .center {
+    text-align: center;
+  }
+
+  h4 {
+    margin-bottom: 20px;
+    font-family: var(--font-slab);
+    font-weight: 400;
+    font-size: 16px;
+    text-transform: uppercase;
+    color: var(--c-gray-4);
+  }
+
+  p {
+    color: var(--c-gray-4);
+  }
+
+  a {
+    color: var(--c-gray-4);
+    font-size: 12px;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+
+  .mail {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+  }
+
+  .follow {
+    display: flex;
+    justify-content: center;
+    gap: 7px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .follow a {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--c-gray-6);
+    color: var(--c-white);
+    transition: background-color 0.35s ease-in-out;
+  }
+
+  .follow a:hover {
+    background: var(--c-accent);
+  }
+
+  .copyright {
+    padding: 24px var(--gutter) 90px;
+    font-size: 14px;
+    line-height: 24px;
+    text-align: center;
+  }
+
+  .copyright a {
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  @media (max-width: 767px) {
+    .cols {
+      grid-template-columns: 1fr;
+      text-align: center;
+    }
+  }
+
+  .back-top {
+    position: fixed;
+    right: 30px;
+    bottom: 60px;
+    z-index: 40;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid rgb(255 255 255 / 0.35);
+    background: rgb(37 43 51 / 0.85);
+    color: var(--c-white);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s, visibility 0.4s, background-color 0.3s;
+  }
+
+  .back-top.visible {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .back-top:hover {
+    background: var(--c-accent);
+  }
+</style>

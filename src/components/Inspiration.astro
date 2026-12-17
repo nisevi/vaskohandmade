@@ -1,0 +1,74 @@
+---
+import { getImage } from 'astro:assets';
+import bg from '../assets/backgrounds/taller-madera.jpg';
+
+const bgImg = await getImage({ src: bg, width: 1920, format: 'webp', quality: 60 });
+const videoId = 'vpXdOmoldk8';
+---
+
+<section id="contact" class="e-block-ins parallax" style={`background-image: url(${bgImg.src})`} data-name="Contact">
+  <div class="container row">
+    <div class="text">
+      <h3 class="slab">Qué me inspira?</h3>
+      <p>
+        La idea de elaborar productos que luzcan y suenen excelente a costos accesibles para poder
+        facilitar el acceso de artículos musicales de calidad a un mayor número de personas es
+        uno de los disparadores de este proyecto.
+        <br />
+        El deseo de construir pedales y amplificadores que reflejen mi concepto y pasión por
+        la música es lo que me motiva a seguir superándome en la calidad y el diseño de mis
+        productos.
+      </p>
+    </div>
+    <div class="video">
+      <iframe
+        src={`https://www.youtube-nocookie.com/embed/${videoId}`}
+        title="Vasko 18W"
+        loading="lazy"
+        allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen></iframe>
+    </div>
+  </div>
+</section>
+
+<style>
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    align-items: start;
+  }
+
+    .text {
+    padding: 60px 0 30px;
+  }
+
+  h3 {
+    margin: 20px 0 10px;
+    font-size: 32px;
+    line-height: 1.5;
+    color: var(--c-gray-2);
+  }
+
+  p {
+    font-size: 15.4px;
+    color: var(--c-white);
+  }
+
+  .video {
+    aspect-ratio: 16 / 9;
+  }
+
+  .video iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  @media (max-width: 991px) {
+    .row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

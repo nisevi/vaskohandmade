@@ -1,0 +1,105 @@
+---
+/* Indicador lateral de secciones (reemplaza jquery.progresstracker). */
+const sections = [
+  { id: 'inicio', label: 'Home' },
+  { id: 'details', label: 'About me' },
+  { id: 'portfolio', label: 'Portfolio' },
+  { id: 'contact', label: 'Contact' },
+];
+---
+
+<nav class="section-nav" aria-label="Secciones">
+  <ul>
+    {sections.map((s, i) => (
+      <li>
+        <a href={`#${s.id}`} data-target={s.id} aria-current={i === 0 ? 'true' : undefined}>
+          <span>{s.label}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.section-nav a')];
+  const targets = links.map((a) => document.getElementById(a.dataset.target!)!).filter(Boolean);
+
+  const update = () => {
+    const mid = window.innerHeight / 2;
+    let current = targets[0];
+    for (const t of targets) if (t.getBoundingClientRect().top <= mid) current = t;
+    links.forEach((a) => {
+      if (a.dataset.target === current.id) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    });
+  };
+  update();
+  window.addEventListener('scroll', update, { passive: true });
+</script>
+
+<style>
+  .section-nav {
+    position: fixed;
+    top: 50%;
+    right: 18px;
+    z-index: 40;
+    transform: translateY(-50%);
+  }
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    position: relative;
+    display: block;
+    width: 12px;
+    height: 24px;
+  }
+
+  a::before {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 3px;
+    height: 100%;
+    background: rgb(160 160 160 / 0.45);
+    content: '';
+    transition: background-color 0.3s;
+  }
+
+  a[aria-current='true']::before,
+  a:hover::before {
+    background: var(--c-accent);
+  }
+
+  span {
+    position: absolute;
+    top: 50%;
+    right: 16px;
+    padding: 3px 8px;
+    background: var(--c-darkblue);
+    color: var(--c-light);
+    font-size: 11px;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-50%);
+    transition: opacity 0.25s;
+  }
+
+  a:hover span,
+  a:focus-visible span {
+    opacity: 1;
+  }
+
+  @media (max-width: 767px) {
+    .section-nav { display: none; }
+  }
+</style>
