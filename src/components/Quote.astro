@@ -1,0 +1,59 @@
+---
+import { getImage } from 'astro:assets';
+import bg from '../assets/backgrounds/escritorio.jpg';
+import QuoteMark from '../assets/quote.svg';
+
+const bgImg = await getImage({ src: bg, width: 2000, format: 'webp', quality: 70 });
+---
+
+<section id="quote" class="e-block-ins light parallax" style={`background-image: url(${bgImg.src})`}>
+  <div class="container">
+    <blockquote>
+      <QuoteMark class="mark" width={35} height={22} aria-hidden="true" />
+      <p>
+        El talento es el hombre en libertad, nace en cualquier persona que se sienta capaz de
+        volar con sus ideas.
+      </p>
+      <cite>Luis Alberto Spinetta</cite>
+    </blockquote>
+  </div>
+</section>
+
+<style>
+  section {
+    position: relative;
+  }
+
+  blockquote {
+    position: relative;
+    max-width: 780px;
+    margin: calc(1.5em + 10px) auto;
+    padding-left: 55px;
+    font-size: 1.5em;
+    line-height: 1.8em;
+  }
+
+  .mark {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  blockquote p {
+    margin: 0;
+    font-size: 19px;
+    color: var(--c-text);
+  }
+
+  cite {
+    display: block;
+    margin-top: 24px;
+    font-size: 18px;
+    font-style: oblique;
+    color: rgb(0 0 0 / 0.3);
+  }
+
+  @media (max-width: 600px) {
+    blockquote p { font-size: 16px; }
+  }
+</style>
