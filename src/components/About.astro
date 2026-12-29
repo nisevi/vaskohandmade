@@ -1,0 +1,130 @@
+---
+import Circuit from '../icons/circuit.svg';
+import Pedal from '../icons/pedal.svg';
+import Amp from '../icons/amp.svg';
+import Wrench from '../icons/wrench.svg';
+
+const services = [
+  {
+    Icon: Pedal,
+    title: 'Pedales',
+    text: 'Fabricación de pedales personalizados utilizando componentes de primera calidad y acorde a tus necesidades.',
+  },
+  {
+    Icon: Amp,
+    title: 'Amplificadores',
+    text: 'Construcción de los modelos clásicos de Fender y Marshall mejorando los componentes que se utilizan y ofreciendo algo unico.',
+  },
+  {
+    Icon: Wrench,
+    title: 'Rehousing',
+    text: 'Modificación y reparación de pedales y amplis acordé a tus gustos. No dejes de utilizar esa herramienta que tanto te inspira.',
+  },
+];
+---
+
+<section id="details" class="e-block dark" data-name="About me">
+  <div class="container">
+    <div class="intro text-center">
+      <Circuit class="big-icon" width={56} height={56} />
+      <h2 class="slab title">CircuitoS MusicaleS</h2>
+      <h5 class="tagline uppercase accent">Perfeccionando el sonido con onda</h5>
+      <p class="lead">
+        Todos los productos están desarrollados pensando en mantener un fino balance
+        entre la selección de componentes fieles al sonido original y la implementación
+        de un toque personal que represente a cada cliente.
+      </p>
+    </div>
+
+    <ul class="services">
+      {services.map(({ Icon, title, text }) => (
+        <li>
+          <Icon class="icon" width={32} height={32} />
+          <div>
+            <h4 class="slab">{title}</h4>
+            <p>{text}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .intro {
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .big-icon {
+    margin: 0 auto 58px;
+    color: var(--c-accent);
+  }
+
+  .title {
+    color: var(--c-light) !important;
+  }
+
+  .tagline {
+    margin-top: 40px;
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--c-accent) !important;
+  }
+
+  .lead {
+    margin-top: 42px;
+    font-size: 13px;
+  }
+
+  .services {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+    margin: 106px 0 88px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .services li {
+    display: grid;
+    grid-template-columns: 25% 1fr;
+    gap: 30px;
+    align-items: start;
+  }
+
+  .icon {
+    justify-self: end;
+    margin-top: 4px;
+    color: var(--c-accent);
+  }
+
+  .services h4 {
+    margin-bottom: 23px;
+    font-size: 15px;
+  }
+
+  .services p {
+    font-size: 12px;
+    color: var(--c-gray-4) !important;
+  }
+
+  @media (max-width: 991px) {
+    .services {
+      grid-template-columns: 1fr;
+      gap: 40px;
+      max-width: 420px;
+      margin-inline: auto;
+    }
+
+    .services li {
+      grid-template-columns: 1fr;
+      gap: 10px;
+      text-align: center;
+    }
+
+    .icon {
+      justify-self: center;
+    }
+  }
+</style>

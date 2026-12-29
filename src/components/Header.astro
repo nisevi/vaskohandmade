@@ -1,0 +1,233 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+
+const navItems = [
+  { href: '#inicio', label: 'Home' },
+  { href: '#details', label: 'About me' },
+  { href: '#portfolio', label: 'Portfolio' },
+  { href: '#contact', label: 'Contact' },
+];
+---
+
+<header class="site-header" id="site-header">
+  <div class="container bar">
+    <a class="logo" href="/" aria-label="Vasko, inicio">
+      <Image src={logo} alt="Vasko" width={140} height={80} loading="eager" />
+    </a>
+
+    <nav class="desktop-nav" aria-label="Principal">
+      <ul>
+        {navItems.map((item) => (
+          <li><a href={item.href}>{item.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+
+    <button class="menu-toggle" type="button" aria-label="Abrir menú" aria-controls="mobile-menu" aria-expanded="false">
+      <span></span>
+    </button>
+  </div>
+</header>
+
+<dialog class="mobile-menu" id="mobile-menu" aria-label="Menú">
+  <button class="menu-close" type="button" aria-label="Cerrar menú"><span></span></button>
+  <p class="slab brand">VASKO</p>
+  <nav aria-label="Principal (móvil)">
+    <ul>
+      {navItems.map((item) => (
+        <li><a href={item.href}>{item.label}</a></li>
+      ))}
+    </ul>
+  </nav>
+</dialog>
+
+<script>
+  const header = document.getElementById('site-header')!;
+  const menu = document.getElementById('mobile-menu') as HTMLDialogElement;
+  const toggle = header.querySelector<HTMLButtonElement>('.menu-toggle')!;
+
+  const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 10);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  toggle.addEventListener('click', () => {
+    menu.showModal();
+    toggle.setAttribute('aria-expanded', 'true');
+  });
+  menu.addEventListener('close', () => toggle.setAttribute('aria-expanded', 'false'));
+  menu.querySelector('.menu-close')!.addEventListener('click', () => menu.close());
+  // Cerrar al tocar el fondo o al elegir un link.
+  menu.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement;
+    if (target === menu || target.closest('a')) menu.close();
+  });
+</script>
+
+<style>
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    height: var(--header-h);
+    background: rgb(74 74 74 / 0.55);
+    transition: background-color 0.25s ease;
+  }
+
+  .site-header.is-scrolled {
+    background: rgb(74 74 74 / 0.6);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 100%;
+  }
+
+  .logo img {
+    width: 140px;
+    height: 80px;
+  }
+
+  .desktop-nav ul {
+    display: flex;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .desktop-nav a {
+    display: block;
+    padding: 10px 21px;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--c-gray-2);
+  }
+
+  .desktop-nav li:last-child a {
+    padding-right: 0;
+  }
+
+  .desktop-nav a:hover {
+    color: var(--c-light);
+  }
+
+  /* Hamburguesa (nav-icon del original) */
+  .menu-toggle,
+  .menu-close {
+    display: none;
+    position: relative;
+    width: 36px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .menu-toggle span,
+  .menu-toggle::before,
+  .menu-toggle::after {
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    height: 3px;
+    background: var(--c-light);
+    content: '';
+    transition: background-color 0.3s;
+  }
+
+  .menu-toggle::before { top: 5px; }
+  .menu-toggle span { top: 13px; }
+  .menu-toggle::after { top: 21px; }
+
+  .menu-toggle:hover span,
+  .menu-toggle:hover::before,
+  .menu-toggle:hover::after {
+    background: var(--c-accent);
+  }
+
+  @media (max-width: 920px) {
+    .desktop-nav { display: none; }
+    .menu-toggle { display: block; }
+    .logo img { width: 105px; height: 60px; }
+  }
+
+  /* Menú lateral (offcanvas) */
+  .mobile-menu {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(300px, 85vw);
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 60px 30px;
+    border: 0;
+    background: var(--c-darkblue);
+    color: var(--c-light);
+    transform: translateX(-100%);
+    transition: transform 0.4s ease, overlay 0.4s allow-discrete, display 0.4s allow-discrete;
+  }
+
+  .mobile-menu[open] {
+    transform: translateX(0);
+  }
+
+  @starting-style {
+    .mobile-menu[open] { transform: translateX(-100%); }
+  }
+
+  .mobile-menu::backdrop {
+    background: rgb(0 0 0 / 0.5);
+  }
+
+  .mobile-menu .brand {
+    margin: 0 0 30px;
+    font-size: 18px;
+    letter-spacing: 1px;
+  }
+
+  .mobile-menu ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mobile-menu a {
+    display: block;
+    padding: 12px 0;
+    font-size: 16px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .mobile-menu a:hover {
+    color: var(--c-accent);
+  }
+
+  .menu-close {
+    display: block;
+    position: absolute;
+    top: 16px;
+    right: 16px;
+  }
+
+  .menu-close::before,
+  .menu-close::after {
+    position: absolute;
+    top: 13px;
+    left: 4px;
+    right: 4px;
+    height: 3px;
+    background: var(--c-light);
+    content: '';
+  }
+
+  .menu-close::before { transform: rotate(45deg); }
+  .menu-close::after { transform: rotate(-45deg); }
+</style>
