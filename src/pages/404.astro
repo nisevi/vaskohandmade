@@ -1,0 +1,40 @@
+---
+import { getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import errorImg from '../assets/error-404.jpg';
+
+const bg = await getImage({ src: errorImg, width: 2400, format: 'webp', quality: 75 });
+---
+
+<Base title="Vasko | Page not found." noindex>
+  <main class="error" style={`background-image: url(${bg.src})`}>
+    <h1 class="visually-hidden">Página no encontrada (404)</h1>
+    <a class="home" href="/">Volver al inicio</a>
+  </main>
+</Base>
+
+<style>
+  .error {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: var(--c-darkblue) no-repeat center / cover;
+  }
+
+  .home {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    padding: 10px 24px;
+    background: var(--c-accent);
+    color: var(--c-white);
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    transform: translateX(-50%);
+  }
+
+  .home:hover {
+    background: var(--c-darkblue);
+  }
+</style>

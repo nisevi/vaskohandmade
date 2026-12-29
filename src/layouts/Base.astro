@@ -1,0 +1,45 @@
+---
+import '@fontsource-variable/roboto';
+import '@fontsource-variable/roboto-slab';
+import '../styles/global.css';
+import { getImage } from 'astro:assets';
+import ogSource from '../assets/hero/amplificador-blues-mojo-7w-valvular.jpg';
+
+interface Props {
+  title: string;
+  description?: string;
+  noindex?: boolean;
+}
+
+const { title, description = 'Pedales y amplificadores hechos a mano.', noindex = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname.replace(/\/index(\.html)?$/, '/'), Astro.site);
+const og = await getImage({ src: ogSource, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
+const ogUrl = new URL(og.src, Astro.site);
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#252b33" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16" />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:site_name" content="Vasko" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <slot name="head" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
